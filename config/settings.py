@@ -25,7 +25,7 @@ def _get_setting(key: str, default: str = "") -> str:
                 val = str(st.secrets[key])
         except Exception:
             pass
-    return val if val else default
+    return val.strip() if val else default
 
 APP_NAME = _get_setting("APP_NAME", "DataInsight Pro")
 DATABASE_URL = _get_setting("DATABASE_URL", f"sqlite:///{DATA_DIR}/datainsight.db")
