@@ -3,15 +3,28 @@ from database.db import engine, Base, SessionLocal
 from database.models import User, Dataset, ActivityLog
 from config.settings import APP_NAME
 
-# Initialize database tables
-Base.metadata.create_all(bind=engine)
-
 st.set_page_config(
     page_title=APP_NAME,
     page_icon="📊",
     layout="wide",
     initial_sidebar_state="expanded",
 )
+
+# Initialize database tables once per app lifecycle (prevents rerun overhead & race conditions)
+@st.cache_resource
+def init_db():
+    from sqlalchemy import inspect
+    from sqlalchemy.exc import IntegrityError
+
+    try:
+        Base.metadata.create_all(bind=engine)
+    except IntegrityError:
+        inspector = inspect(engine)
+        if not inspector.has_table("users"):
+            raise
+    return True
+
+init_db()
 
 from utils.ui_utils import load_css
 load_css()
